@@ -15,6 +15,7 @@
   import { createHlsProxyLoader } from './utils/hlsProxyLoader'
   import type { PageMediaPick } from '../../utils/page-media-picker'
   import { cloneMediaItem } from '../../utils/media-message'
+  import { openImageZip } from '../../utils/image-zip'
   import { containerProbeFormat } from '../../utils/media-header'
   import { syncSeparatedAudio } from '../../utils/separated-audio'
   const SettingsView = defineAsyncComponent(() => import('./components/SettingsView.vue'))
@@ -2587,6 +2588,10 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
     if (collectionDownloading.value || !collectedImages.value.length) return
     collectionDownloading.value = true
     try {
+      if (collectedImages.value.length > 1) {
+        await downloadImagesAsZip(collectedImages.value)
+        return
+      }
       const directory = sanitizeDirectoryName(currentTabTitle.value)
       const results = await Promise.all(collectedImages.value.map(item => downloadCollectedImage(
         item, item.format ? getBatchDownloadFilename(item.url, item.format, directory) : undefined, false,
@@ -2595,9 +2600,22 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
       showToastMsg(started === results.length
         ? t('batchDownloadStarted', String(started))
         : t('pagePickCollectionDownloadResult', [String(started), String(results.length - started)]))
+    } catch {
+      showToastMsg(t('docDownloadFailed'))
     } finally {
       collectionDownloading.value = false
     }
+  }
+
+  async function downloadImagesAsZip(items: MediaItem[]) {
+    const filename = sanitizeDirectoryName(currentTabTitle.value) + '.zip'
+    const sources = items.map(item => ({
+      url: item.url,
+      filename: item.format ? getDownloadFilename(item.url, item.format) : getFileName(item.url),
+      requestHeaders: item.requestHeaders ? { ...item.requestHeaders } : undefined,
+    }))
+    const tab = currentTabId === undefined ? undefined : await browser.tabs.get(currentTabId).catch(() => undefined)
+    await openImageZip({ filename, referrer: tab?.url || '', items: sources })
   }
 
   // Masonry layout entries are positional snapshots and can briefly lag
@@ -2740,12 +2758,15 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
   }
 
   const batchSubmitting = ref(false)
+  const batchImageCount = computed(() => selectedDownloadItems.value.filter(item => isImageFormat(item.format)).length)
   const batchDownload = async () => {
     if (batchSubmitting.value) return
     const items = selectedDownloadItems.value
     if (!items.length) return
     batchSubmitting.value = true
     const queueItems = items.filter(item => item.format !== 'mse' && (isStreamFormat(item.format) || isVideoDownloadFormat(item.format) || isAudioFormat(item.format)))
+    const images = items.filter(item => isImageFormat(item.format))
+    const subDir = sanitizeDirectoryName(currentTabTitle.value)
     try {
       if (queueItems.length) {
         const result = await browser.runtime.sendMessage({
@@ -2761,8 +2782,8 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
         })
         if (!result?.ok) throw new Error(result?.error || 'queue-open-failed')
       }
-      const subDir = sanitizeDirectoryName(currentTabTitle.value)
-      items.filter(item => !queueItems.includes(item)).forEach((item) => {
+      if (images.length > 1) await downloadImagesAsZip(images)
+      items.filter(item => !queueItems.includes(item) && !(images.length > 1 && images.includes(item))).forEach((item) => {
         if (item.format === 'mse') {
           if (item.captureId) browser.runtime.sendMessage({ type: 'MSE_DOWNLOAD', captureId: item.captureId, tabId: currentTabId, frameId: item.frameId })
         } else if (isImageFormat(item.format)) {
@@ -3228,12 +3249,13 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
                 <button v-if="selectedKeys.size" type="button" @click="batchDownload"
                   :disabled="batchSubmitting"
                   class="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-blue-600 px-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-400 dark:focus-visible:ring-offset-gray-900"
-                  :title="t('downloadSelected')"
-                  :aria-label="t('downloadSelected')">
+                  :title="t(batchImageCount > 1 ? 'imageZipTitle' : 'downloadSelected')"
+                  :aria-label="t(batchImageCount > 1 ? 'imageZipTitle' : 'downloadSelected')">
                   <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
                   <span class="tabular-nums">{{ selectedKeys.size }}</span>
+                  <span v-if="batchImageCount > 1">ZIP</span>
                 </button>
                 <span class="mx-0.5 h-4 w-px shrink-0 bg-gray-200 dark:bg-gray-700" aria-hidden="true"></span>
               </template>
@@ -3543,7 +3565,7 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
               <h2 class="text-sm font-semibold">{{ t('pagePickCollectionTitle') }}</h2>
               <button type="button" class="rounded bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                 :disabled="collectionDownloading || !collectedImages.length"
-                @click="downloadImageCollection">{{ t('pagePickCollectionDownload') }}</button>
+                @click="downloadImageCollection">{{ t(collectedImages.length > 1 ? 'imageZipTitle' : 'pagePickCollectionDownload') }}</button>
             </div>
             <p v-if="!collectedImages.length" class="text-xs text-gray-500 dark:text-gray-400">{{ t('pagePickCollectionEmpty') }}</p>
             <div v-else class="grid grid-cols-2 gap-2">

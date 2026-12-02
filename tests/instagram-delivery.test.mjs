@@ -42,7 +42,7 @@ test('both quality buttons and batch queue carry the same audio through Firefox-
   const env = { cloneMediaItem, currentTabId: 1,
     getDownloadName: () => 'Reel', batchSubmitting: { value: false }, selectedDownloadItems: { value: selected },
     selectedKeys: { value: new Set() }, currentTabTitle: { value: 'Reel' },
-    isStreamFormat: () => false, isVideoDownloadFormat: () => true, isAudioFormat: () => false,
+    isStreamFormat: () => false, isVideoDownloadFormat: () => true, isAudioFormat: () => false, isImageFormat: () => false,
     sanitizeDirectoryName: name => name, t: key => key, showToastMsg() {},
     browser: { runtime: { sendMessage: async message => { sent.push(structuredClone(message)); return { ok: true } } } },
   }

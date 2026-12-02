@@ -6,6 +6,7 @@ import type { MetadataBatchItem, MetadataBatchRequest, MetadataBatchResult } fro
 import type { PlatformMediaTask } from '../utils/platform-media'
 import { PageSessions, pageIdentity, type PageContext } from '../utils/page-session'
 import { removeResourceDownloads } from '../utils/download-job'
+import { removeImageZipJob } from '../utils/image-zip'
 import { waitForNativeDownload } from '../utils/native-download'
 import { isFirefoxFamily } from '../utils/recording-support'
 import { createRecordingSessionStore } from '../utils/recording-session-store'
@@ -1468,6 +1469,7 @@ export default defineBackground(() => {
   browser.tabs.onRemoved.addListener((tabId) => {
     void removeDownloadQueue(tabId).catch(() => undefined)
     void removeResourceDownloads(tabId).catch(() => {})
+    void removeImageZipJob(tabId).catch(() => {})
     sniffControl.forgetTab(tabId)
     dismissedMedia.delete(tabId)
     purgeTabState(tabId)
