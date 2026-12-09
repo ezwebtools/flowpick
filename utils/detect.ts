@@ -45,6 +45,9 @@ const MEDIA_FORMATS = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
   'image/svg+xml': 'svg',
 }
 
@@ -85,6 +88,9 @@ const EXTENSION_MAP: Record<string, string> = {
   '.jpeg': 'jpg',
   '.png': 'png',
   '.webp': 'webp',
+  '.avif': 'avif',
+  '.heic': 'heic',
+  '.heif': 'heif',
   '.svg': 'svg',
 }
 
@@ -92,7 +98,7 @@ const EXTENSION_MAP: Record<string, string> = {
 export const SUPPORTED_MEDIA_TYPES = [
   'm3u8', 'mpd', 'mp4', 'webm', 'ogv', 'flv', 'mkv', 'mov', 'avi', '3gp', '3g2', 'mpeg',
   'mp3',  'oga', 'weba', 'wav', 'flac', 'aac',
-  'gif', 'jpg', 'png', 'webp', 'svg'
+  'gif', 'jpg', 'png', 'webp', 'avif', 'heic', 'heif', 'svg'
 ]
 
 // 排除的媒体类型（DASH/HLS片段格式，不单独显示）
@@ -282,7 +288,7 @@ export function isImageFormat(value: unknown): boolean {
   if (!url) return false
   
   const format = detectMediaFromUrl(url)
-  const imageFormats = ['gif', 'jpg', 'png', 'webp', 'svg']
+  const imageFormats = ['gif', 'jpg', 'png', 'webp', 'avif', 'heic', 'heif', 'svg']
   return format !== null && imageFormats.includes(format)
 }
 

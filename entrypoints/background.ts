@@ -1076,7 +1076,7 @@ export default defineBackground(() => {
   // URL 快速判断仅用于无法依赖响应头的 `other` 请求；覆盖 detect.ts 支持的全部独立文件格式。
   // 媒体分片（如 .ts/.m4s）仍不作为独立资源收集，避免产生大量不可直接使用的条目。
   const isPotentialMediaRequest = (url: string): boolean =>
-    /\.(m3u8|m3u|mpd|mp4|m4v|webm|ogv|flv|mkv|mov|avi|3gp|3g2|mpeg|mpg|mp3|m4a|oga|weba|wav|flac|aac|gif|jpe?g|png|webp|svg|pdf|docx?|xlsx?|pptx?|epub|csv|rtf|srt|vtt|ass|ssa|ttml)(?:[?#]|$)|(?:subtitle|caption)/i.test(url)
+    /\.(m3u8|m3u|mpd|mp4|m4v|webm|ogv|flv|mkv|mov|avi|3gp|3g2|mpeg|mpg|mp3|m4a|oga|weba|wav|flac|aac|gif|jpe?g|png|webp|avif|heic|heif|svg|pdf|docx?|xlsx?|pptx?|epub|csv|rtf|srt|vtt|ass|ssa|ttml)(?:[?#]|$)|(?:subtitle|caption)/i.test(url)
 
   // Transport fragments are implementation details of HLS/DASH downloads,
   // not user-downloadable media entries. Never place them in the sniff list.

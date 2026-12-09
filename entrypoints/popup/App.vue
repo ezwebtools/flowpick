@@ -177,7 +177,7 @@
   const isVideoDownloadFormat = (f: string) => VIDEO_DOWNLOAD_FORMATS.includes(f.toLowerCase())
   const VIDEO_FORMATS = ['mp4', 'webm', 'mkv', 'avi', 'mov', 'flv', 'ogv', 'ts', '3gp', '3g2', 'mpeg', 'm4v']
   const AUDIO_FORMATS = ['mp3', 'm4a', 'oga', 'weba', 'wav', 'flac', 'aac', 'ogg']
-  const IMAGE_FORMATS = ['gif', 'jpg', 'jpeg', 'png', 'webp', 'svg', 'bmp', 'ico', 'avif', 'tiff']
+  const IMAGE_FORMATS = ['gif', 'jpg', 'jpeg', 'png', 'webp', 'svg', 'bmp', 'ico', 'avif', 'heic', 'heif', 'tiff']
   const ALL_DOC_FORMATS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'epub', 'csv', 'rtf']
   const ALL_SUB_FORMATS = ['srt', 'vtt', 'ass', 'ssa', 'ttml']
 
@@ -1580,7 +1580,7 @@ const toolbarButtonAttentionClass = `${TOOLBAR_BUTTON_SHAPE} bg-amber-100 text-a
       mkv: 'MKV', avi: 'AVI', mov: 'MOV', flv: 'FLV', ogv: 'OGV', ts: 'TS',
       '3gp': '3GP', '3g2': '3G2', mpeg: 'MPEG', m4v: 'M4V',
       gif: 'GIF', jpg: 'JPG', jpeg: 'JPEG', png: 'PNG', webp: 'WebP', svg: 'SVG',
-      bmp: 'BMP', ico: 'ICO', avif: 'AVIF', tiff: 'TIFF',
+      bmp: 'BMP', ico: 'ICO', avif: 'AVIF', heic: 'HEIC', heif: 'HEIF', tiff: 'TIFF',
       pdf: 'PDF', doc: 'DOC', docx: 'DOCX', xls: 'XLS', xlsx: 'XLSX', ppt: 'PPT', pptx: 'PPTX',
       epub: 'EPUB', csv: 'CSV', rtf: 'RTF',
       srt: 'SRT', vtt: 'VTT', ass: 'ASS', ssa: 'SSA', ttml: 'TTML',

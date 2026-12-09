@@ -46,7 +46,7 @@ export function imageZipFilename(filename: string, used: Set<string>, contentTyp
   if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = '_' + name
   const formats: Record<string, string> = {
     'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp',
-    'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/bmp': 'bmp', 'image/tiff': 'tiff',
+    'image/heic': 'heic', 'image/heif': 'heif', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/bmp': 'bmp', 'image/tiff': 'tiff',
   }
   const extension = formats[contentType.split(';')[0]!.trim().toLowerCase()]
   if (extension && !/\.[a-z0-9]{2,5}$/i.test(name)) name += '.' + extension
